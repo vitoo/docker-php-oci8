@@ -6,7 +6,7 @@ Docker images with PHP, OCI8, PDO_OCI, and Oracle Instant Client - supporting mu
 
 ## Features
 
-- ✅ **Multiple PHP versions**: 7.4, 8.0, 8.1, 8.2, 8.3, 8.4
+- ✅ **Multiple PHP versions**: 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6
 - ✅ **Oracle Instant Client**: 21c (compatible with Oracle DB 11g-23c)
 - ✅ **OCI8 and PDO_OCI**: Both extensions included and working
 
@@ -14,6 +14,8 @@ Docker images with PHP, OCI8, PDO_OCI, and Oracle Instant Client - supporting mu
 
 | PHP Version | Oracle Instant Client | Image Tag |
 |-------------|----------------------|-----------|
+| 8.6 | 21c | `php-oci8:8.6`  |
+| 8.5 | 21c | `php-oci8:8.5`  |
 | 8.4 | 21c | `php-oci8:8.4`  |
 | 8.3 | 21c | `php-oci8:8.3`  |
 | 8.2 | 21c | `php-oci8:8.2`  |
@@ -28,10 +30,12 @@ Docker images with PHP, OCI8, PDO_OCI, and Oracle Instant Client - supporting mu
 ### Option 1: Pull from Docker Hub (Recommended)
 
 ```bash
-# Latest version (PHP 8.4 + Oracle 21c)
+# Latest version (PHP 8.5 + Oracle 21c)
 docker pull donvito/php-oci8:latest
 
 # Specific version
+docker pull donvito/php-oci8:8.6
+docker pull donvito/php-oci8:8.5
 docker pull donvito/php-oci8:8.4
 docker pull donvito/php-oci8:8.3
 docker pull donvito/php-oci8:8.2
@@ -40,12 +44,15 @@ docker pull donvito/php-oci8:8.2
 ### Option 2: Build Locally
 
 ```bash
-# Build with default versions (PHP 8.4 + Oracle 21c)
+# Build with default versions (PHP 8.5 + Oracle 21c)
 docker build -t php-oci8 .
 
 # Build with specific versions
 docker build --build-arg PHP_VERSION=8.3 --build-arg ORACLE_VERSION=21 -t php-oci8:8.3 .
-docker build --build-arg PHP_VERSION=8.2 --build-arg ORACLE_VERSION=21 -t php-oci8:8.2 .
+docker build --build-arg PHP_VERSION=8.6 -t php-oci8:8.6 .
+
+# With Oracle Instant Client 19
+docker build --build-arg ORACLE_VERSION=19 -t php-oci8:8.5-oracle19 .
 ```
 
 ## Usage
@@ -53,13 +60,13 @@ docker build --build-arg PHP_VERSION=8.2 --build-arg ORACLE_VERSION=21 -t php-oc
 ### Interactive PHP shell
 
 ```bash
-docker run -it --rm donvito/php-oci8:8.4 php -a
+docker run -it --rm donvito/php-oci8:8.5 php -a
 ```
 
 ### List installed PHP modules
 
 ```bash
-docker run --rm donvito/php-oci8:8.4 php -m
+docker run --rm donvito/php-oci8:8.5 php -m
 ```
 
 You'll see `oci8` and `pdo_oci` in the output.
@@ -67,19 +74,19 @@ You'll see `oci8` and `pdo_oci` in the output.
 ### Run a PHP script
 
 ```bash
-docker run --rm -v $(pwd):/app donvito/php-oci8:8.4 php /app/your-script.php
+docker run --rm -v $(pwd):/app donvito/php-oci8:8.5 php /app/your-script.php
 ```
 
 ### Run the test suite
 
 ```bash
-docker run --rm donvito/php-oci8:8.4 php /usr/local/bin/test-oci8.php
+docker run --rm donvito/php-oci8:8.5 php /usr/local/bin/test-oci8.php
 ```
 
 ### Using in your own Dockerfile
 
 ```dockerfile
-FROM donvito/php-oci8:8.4
+FROM donvito/php-oci8:8.5
 
 COPY . /app
 WORKDIR /app
@@ -136,10 +143,17 @@ try {
 
 | Argument | Default | Description |
 |----------|---------|-------------|
-| `PHP_VERSION` | `8.4` | PHP version to use (7.4, 8.0, 8.1, 8.2, 8.3, 8.4) |
+| `PHP_VERSION` | `8.5` | PHP version to use (7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6) |
 | `ORACLE_VERSION` | `21` | Oracle Instant Client version (19, 21) |
-| `ORACLE_RELEASE` | `21.15.0.0.0` | Specific Oracle release (auto-set based on ORACLE_VERSION) |
+| `ORACLE_RELEASE` | *(empty)* | Specific Oracle release, e.g. `19.28.0.0.0`. Empty = derived from `ORACLE_VERSION` (19 → 19.23.0.0.0, 21 → 21.13.0.0.0) |
 
+
+## Notes
+
+- OCI8 and PDO_OCI are built from the PECL sources (the PHP 8.6 images no longer ship `pecl`). PDO_OCI on PHP 8.6 uses the upstream commit that fixes the build, since release 1.2.0 does not compile there.
+- PHP 8.6 images are ZTS (thread-safe) builds, as published by the official `php` image.
+- PHP 7.4 and 8.0 images are based on Debian 11, which is EOL: apt is pointed at `archive.debian.org`.
+- x86_64 only.
 
 ## Links
 

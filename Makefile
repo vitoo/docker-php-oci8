@@ -19,7 +19,7 @@ help:
 	@echo "  make clean              - Remove all built images"
 	@echo ""
 	@echo "Quick build shortcuts:"
-	@echo "  make php85, php84, php83, php82, php81, php80, php74"
+	@echo "  make php86, php85, php84, php83, php82, php81, php80, php74"
 	@echo ""
 	@echo "Build with custom versions:"
 	@echo "  make build PHP_VERSION=8.4 ORACLE_VERSION=21"
@@ -54,7 +54,21 @@ clean:
 	@echo "Removing all php-oci8 images..."
 	docker images | grep php-oci8 | awk '{print $$3}' | xargs -r docker rmi -f
 
+PHP_VERSIONS = 8.6 8.5 8.4 8.3 8.2 8.1 8.0 7.4
+
+build-all:
+	@for v in $(PHP_VERSIONS); do $(MAKE) build PHP_VERSION=$$v || exit 1; done
+
+test-all:
+	@for v in $(PHP_VERSIONS); do $(MAKE) test PHP_VERSION=$$v || exit 1; done
+
 # Specific version targets
+php86:
+	$(MAKE) build PHP_VERSION=8.6 ORACLE_VERSION=21
+
+php85:
+	$(MAKE) build PHP_VERSION=8.5 ORACLE_VERSION=21
+
 php84:
 	$(MAKE) build PHP_VERSION=8.4 ORACLE_VERSION=21
 
