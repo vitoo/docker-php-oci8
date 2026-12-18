@@ -96,3 +96,22 @@ jobs:
             PHP_VERSION=${{ matrix.php-version }}
             ORACLE_VERSION=${{ matrix.oracle-version }}
           cache-from: type=gha,scope=php${{ matrix.php-version }}-oracle${{ matrix.oracle-version }}
+
+  dockerhub-description:
+    name: Update Docker Hub description
+    needs: test
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # The token needs the "Read, Write, Delete" scope to edit the description
+      - name: Update Docker Hub description
+        uses: peter-evans/dockerhub-description@v4
+        with:
+          username: donvito
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: donvito/php-oci8
+          short-description: ${{ github.event.repository.description }}
+          readme-filepath: ./README.md
